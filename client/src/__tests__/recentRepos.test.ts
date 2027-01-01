@@ -53,12 +53,14 @@ describe("recentRepos", () => {
   });
 
   it("does not throw when storage is unavailable", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    // Spy on the localStorage instance: the Node test environment
+    // provides localStorage but no Storage constructor to spy on.
+    const denied = () => {
       throw new Error("denied");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("denied");
-    });
+    };
+    vi.spyOn(localStorage, "getItem").mockImplementation(denied);
+    vi.spyOn(localStorage, "setItem").mockImplementation(denied);
+    vi.spyOn(localStorage, "removeItem").mockImplementation(denied);
     expect(loadRecentRepos()).toEqual([]);
     expect(() => recordRecentRepo("facebook", "react")).not.toThrow();
     expect(() => clearRecentRepos()).not.toThrow();
